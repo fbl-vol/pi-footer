@@ -52,14 +52,14 @@ describe("InputSpeedWidget", () => {
   });
 
   it("renders labels, custom icons, raw values, and compact format", () => {
-    expect(inputSpeed().render(ctx())).toBe("in/min 6.2k/min");
-    expect(inputSpeed({ icon: "In: " }).render(ctx())).toBe("In: 6.2k/min");
-    expect(inputSpeed({ raw: true }).render(ctx())).toBe("6.2k/min");
+    expect(inputSpeed().render(ctx())).toBe("in/min 15.7k/min");
+    expect(inputSpeed({ icon: "In: " }).render(ctx())).toBe("In: 15.7k/min");
+    expect(inputSpeed({ raw: true }).render(ctx())).toBe("15.7k/min");
     expect(
       inputSpeed({ raw: true, tokenFormatStyle: "compact" }).render(
         ctx({ metrics: { ...TOKEN_METRICS, lastTimestampMs: 60_000 } }),
       ),
-    ).toBe("12k/min");
+    ).toBe("31k/min");
   });
 
   it("renders zero speed when timestamps are missing, reversed, or invalid", () => {

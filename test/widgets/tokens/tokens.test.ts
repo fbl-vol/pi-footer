@@ -47,13 +47,22 @@ describe("TokensWidget", () => {
   });
 
   it("renders labels, custom icons, raw values, compact format, and zero counts", () => {
-    expect(tokens().render(ctx())).toBe("tok ↑12.3k ↓6.8k");
-    expect(tokens({ icon: "T " }).render(ctx())).toBe("T ↑12.3k ↓6.8k");
-    expect(tokens({ raw: true }).render(ctx())).toBe("↑12.3k ↓6.8k");
-    expect(tokens({ raw: true, tokenFormatStyle: "compact" }).render(ctx())).toBe("↑12k ↓6.8k");
+    expect(tokens().render(ctx())).toBe("tok ↑31.5k ↓6.8k");
+    expect(tokens({ icon: "T " }).render(ctx())).toBe("T ↑31.5k ↓6.8k");
+    expect(tokens({ raw: true }).render(ctx())).toBe("↑31.5k ↓6.8k");
+    expect(tokens({ raw: true, tokenFormatStyle: "compact" }).render(ctx())).toBe("↑31k ↓6.8k");
     expect(
       tokens().render(
-        ctx({ metrics: { ...TOKEN_METRICS, inputTokens: 0, outputTokens: 0, totalTokens: 0 } }),
+        ctx({
+          metrics: {
+            ...TOKEN_METRICS,
+            inputTokens: 0,
+            outputTokens: 0,
+            cacheReadTokens: 0,
+            cacheWriteTokens: 0,
+            totalTokens: 0,
+          },
+        }),
       ),
     ).toBe("tok ↑0 ↓0");
   });

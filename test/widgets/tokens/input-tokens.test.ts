@@ -48,18 +48,16 @@ describe("InputTokensWidget", () => {
   });
 
   it("renders labels, custom icons, raw values, compact format, and zero hiding", () => {
-    expect(inputTokens().render(ctx())).toBe("in 12.3k");
-    expect(inputTokens({ icon: "In: " }).render(ctx())).toBe("In: 12.3k");
-    expect(inputTokens({ raw: true }).render(ctx())).toBe("12.3k");
-    expect(inputTokens({ raw: true, tokenFormatStyle: "compact" }).render(ctx())).toBe("12k");
-    expect(inputTokens().render(ctx({ metrics: { ...TOKEN_METRICS, inputTokens: 0 } }))).toBe(
-      "in 0",
-    );
-    expect(
-      inputTokens({ hideWhenZero: true }).render(
-        ctx({ metrics: { ...TOKEN_METRICS, inputTokens: 0 } }),
-      ),
-    ).toBeUndefined();
+    expect(inputTokens().render(ctx())).toBe("in 31.5k");
+    expect(inputTokens({ icon: "In: " }).render(ctx())).toBe("In: 31.5k");
+    expect(inputTokens({ raw: true }).render(ctx())).toBe("31.5k");
+    expect(inputTokens({ raw: true, tokenFormatStyle: "compact" }).render(ctx())).toBe("31k");
+
+    const empty = ctx({
+      metrics: { ...TOKEN_METRICS, inputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    });
+    expect(inputTokens().render(empty)).toBe("in 0");
+    expect(inputTokens({ hideWhenZero: true }).render(empty)).toBeUndefined();
   });
 
   it("exposes metadata fields and summaries", () => {

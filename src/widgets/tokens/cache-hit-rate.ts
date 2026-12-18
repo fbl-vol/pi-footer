@@ -1,3 +1,4 @@
+import { getPromptTokenCount } from "../../metrics.js";
 import { defineWidget } from "../types.js";
 
 export const CacheHitRateWidget = defineWidget({
@@ -46,9 +47,8 @@ export const CacheHitRateWidget = defineWidget({
   defaultStyle: { fg: "cyan", bg: "default", bold: false },
   render({ ctx, options, renderWidget }) {
     const source = options.cacheHitSource === "turn" ? ctx.turnMetrics : ctx.metrics;
-    const { inputTokens, cacheReadTokens, cacheWriteTokens } = source;
-    const promptTokens = inputTokens + cacheReadTokens + cacheWriteTokens;
-    const hitRate = promptTokens > 0 ? (cacheReadTokens / promptTokens) * 100 : 0;
+    const promptTokens = getPromptTokenCount(source);
+    const hitRate = promptTokens > 0 ? (source.cacheReadTokens / promptTokens) * 100 : 0;
     if (hitRate === 0 && options.hideWhenZero) return undefined;
     return renderWidget(`${hitRate.toFixed(options.style === "compact" ? 0 : 1)}%`);
   },

@@ -14,8 +14,8 @@ interface UsageLike {
   };
 }
 
-// Intentionally loose structural projection of a pi session message entry (from
-// sessionManager.getBranch()). Same rationale as UsageLike: `unknown` fields, runtime-validated.
+// Intentionally loose structural projection of a pi session message.
+// Same rationale as UsageLike: `unknown` fields, runtime-validated.
 interface MessageLike {
   role?: unknown;
   timestamp?: unknown;
@@ -38,11 +38,20 @@ export function collectSessionMetrics(entries: readonly unknown[]): SessionMetri
     compactions: 0,
   };
 
+  // Match Pi's /session usage accounting: include the entire session ledger,
+  // not just messages in the active context.
   for (const entry of entries) {
+    if (!isRecord(entry)) continue;
+    if (entry.type === "usage" || entry.type === "compaction" || entry.type === "branch_summary") {
+      addUsage(metrics, entry.usage);
+    }
+    if (entry.type === "compaction") metrics.compactions += 1;
+    if (entry.type !== "message") continue;
+
     const message = getMessage(entry);
     if (!message) continue;
 
-    const timestampMs = normalizeTimestamp(message.timestamp ?? getEntryTimestamp(entry));
+    const timestampMs = normalizeTimestamp(message.timestamp ?? entry.timestamp);
     if (timestampMs !== undefined) {
       metrics.firstTimestampMs =
         metrics.firstTimestampMs === undefined
@@ -55,29 +64,33 @@ export function collectSessionMetrics(entries: readonly unknown[]): SessionMetri
     }
 
     if (message.role === "user") metrics.userMessages += 1;
-    if (message.role === "toolResult") metrics.toolResults += 1;
-    if (message.role === "compactionSummary") metrics.compactions += 1;
-    if (message.role !== "assistant") continue;
-
-    metrics.assistantMessages += 1;
-    const usage = getUsage(message.usage);
-    if (!usage) continue;
-
-    const input = numberOrZero(usage.input);
-    const output = numberOrZero(usage.output);
-    const cacheRead = numberOrZero(usage.cacheRead);
-    const cacheWrite = numberOrZero(usage.cacheWrite);
-
-    metrics.inputTokens += input;
-    metrics.outputTokens += output;
-    metrics.cacheReadTokens += cacheRead;
-    metrics.cacheWriteTokens += cacheWrite;
-    metrics.totalTokens +=
-      numberOrZero(usage.totalTokens) || input + output + cacheRead + cacheWrite;
-    metrics.costUsd += numberOrZero(usage.cost?.total);
+    if (message.role === "toolResult") {
+      metrics.toolResults += 1;
+      addUsage(metrics, message.usage);
+    }
+    if (message.role === "assistant") {
+      metrics.assistantMessages += 1;
+      addUsage(metrics, message.usage);
+    }
   }
 
+  metrics.totalTokens = getPromptTokenCount(metrics) + metrics.outputTokens;
   return metrics;
+}
+
+function addUsage(metrics: SessionMetrics, value: unknown): void {
+  const usage = getUsage(value);
+  if (!usage) return;
+
+  metrics.inputTokens += numberOrZero(usage.input);
+  metrics.outputTokens += numberOrZero(usage.output);
+  metrics.cacheReadTokens += numberOrZero(usage.cacheRead);
+  metrics.cacheWriteTokens += numberOrZero(usage.cacheWrite);
+  metrics.costUsd += numberOrZero(usage.cost?.total);
+}
+
+export function getPromptTokenCount(usage: TurnMetrics): number {
+  return usage.inputTokens + usage.cacheReadTokens + usage.cacheWriteTokens;
 }
 
 export function collectTurnMetrics(entries: readonly unknown[]): TurnMetrics {
@@ -119,10 +132,6 @@ function getMessage(entry: unknown): MessageLike | undefined {
   if (!isRecord(entry)) return undefined;
   const message = entry.message;
   return isRecord(message) ? message : undefined;
-}
-
-function getEntryTimestamp(entry: unknown): unknown {
-  return isRecord(entry) ? entry.timestamp : undefined;
 }
 
 function getUsage(value: unknown): UsageLike | undefined {

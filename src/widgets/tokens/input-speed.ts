@@ -1,3 +1,4 @@
+import { getPromptTokenCount } from "../../metrics.js";
 import { defineWidget } from "../types.js";
 import { formatTokenSpeed, tokenFormatStyleProperty } from "../utils/token-format.js";
 
@@ -15,7 +16,7 @@ export const InputSpeedWidget = defineWidget({
   render({ ctx, options, renderWidget }) {
     return renderWidget(
       formatTokenSpeed(
-        ctx.metrics.inputTokens,
+        getPromptTokenCount(ctx.metrics),
         ctx.metrics.firstTimestampMs,
         ctx.metrics.lastTimestampMs,
         options.tokenFormatStyle,

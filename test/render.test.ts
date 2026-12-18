@@ -121,7 +121,7 @@ describe("renderStatusline", () => {
       },
       120,
     );
-    expect(linesWithCache[1]).toContain("↑12k ↓6.8k R533k W1.2k CH60.0% $0.123 25%/100k");
+    expect(linesWithCache[1]).toContain("↑547k ↓6.8k R533k W1.2k CH60.0% $0.123 25%/100k");
   });
 
   it("supports pi foreground colors", () => {

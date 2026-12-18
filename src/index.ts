@@ -189,6 +189,7 @@ function collectStatuslineData(
   const contextUsage = ctx.getContextUsage();
   const collectGit =
     options.collectGit ?? (options.config ? hasEnabledGitWidgets(options.config) : true);
+  const sessionEntries = ctx.sessionManager.getEntries();
   return {
     model: ctx.model?.id,
     provider: ctx.model?.provider,
@@ -206,8 +207,8 @@ function collectStatuslineData(
     usingSubscription: ctx.model ? ctx.modelRegistry.isUsingOAuth(ctx.model) : false,
     contextTokens: contextUsage?.tokens ?? undefined,
     contextMaxTokens: contextUsage?.contextWindow,
-    metrics: collectSessionMetrics(ctx.sessionManager.getBranch()),
-    turnMetrics: collectTurnMetrics(ctx.sessionManager.getEntries()),
+    metrics: collectSessionMetrics(sessionEntries),
+    turnMetrics: collectTurnMetrics(sessionEntries),
     eventWidgets,
   };
 }

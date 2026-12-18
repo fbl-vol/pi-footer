@@ -1,3 +1,4 @@
+import { getPromptTokenCount } from "../../metrics.js";
 import { defineWidget } from "../types.js";
 import { formatTokenCount, tokenFormatStyleProperty } from "../utils/token-format.js";
 
@@ -14,7 +15,7 @@ export const TokensWidget = defineWidget({
   defaultStyle: { fg: "cyan", bg: "default", bold: false },
   render({ ctx, options, renderWidget }) {
     return renderWidget(
-      `↑${formatTokenCount(ctx.metrics.inputTokens, options.tokenFormatStyle)} ↓${formatTokenCount(ctx.metrics.outputTokens, options.tokenFormatStyle)}`,
+      `↑${formatTokenCount(getPromptTokenCount(ctx.metrics), options.tokenFormatStyle)} ↓${formatTokenCount(ctx.metrics.outputTokens, options.tokenFormatStyle)}`,
     );
   },
 });

@@ -26,7 +26,7 @@ describe("collectSessionMetrics", () => {
         },
       },
       { type: "message", message: { role: "toolResult", timestamp: 3000 } },
-      { type: "message", message: { role: "compactionSummary", timestamp: 4000 } },
+      { type: "compaction", timestamp: "2026-01-01T00:00:04.000Z" },
     ]);
 
     expect(metrics).toMatchObject({
@@ -40,8 +40,31 @@ describe("collectSessionMetrics", () => {
       assistantMessages: 1,
       toolResults: 1,
       firstTimestampMs: 1000,
-      lastTimestampMs: 4000,
+      lastTimestampMs: 3000,
       compactions: 1,
+    });
+  });
+
+  it("counts all recorded usage once and derives total tokens from the usage categories", () => {
+    const metrics = collectSessionMetrics([
+      {
+        type: "message",
+        message: { role: "assistant", usage: { input: 20, cacheRead: 30, totalTokens: 99 } },
+      },
+      { type: "usage", usage: { cacheRead: 40, cost: { total: 0.125 } } },
+      { type: "compaction", usage: { input: 10, output: 5 } },
+      { type: "branch_summary", usage: { output: 5, cacheWrite: 10 } },
+      { type: "message", message: { role: "toolResult", usage: { input: 10, output: 10 } } },
+      { type: "custom", usage: { input: 1000 } },
+    ]);
+
+    expect(metrics).toMatchObject({
+      inputTokens: 40,
+      outputTokens: 20,
+      cacheReadTokens: 70,
+      cacheWriteTokens: 10,
+      totalTokens: 140,
+      costUsd: 0.125,
     });
   });
 
@@ -68,6 +91,8 @@ describe("collectSessionMetrics", () => {
             },
           },
         },
+        { type: "usage", usage: { input: 1000 } },
+        { type: "message", message: { role: "toolResult", usage: { input: 1000 } } },
       ]),
     ).toEqual({
       inputTokens: 40,
@@ -90,10 +115,11 @@ describe("collectSessionMetrics", () => {
   it("ignores malformed entries and falls back to derived totals", () => {
     const metrics = collectSessionMetrics([
       null,
-      { message: null },
-      { timestamp: "2026-01-01T00:00:01.000Z", message: { role: "user" } },
-      { message: { role: "assistant", timestamp: "bad-date", usage: null } },
+      { type: "message", message: null },
+      { type: "message", timestamp: "2026-01-01T00:00:01.000Z", message: { role: "user" } },
+      { type: "message", message: { role: "assistant", timestamp: "bad-date", usage: null } },
       {
+        type: "message",
         timestamp: "2026-01-01T00:00:02.000Z",
         message: {
           role: "assistant",

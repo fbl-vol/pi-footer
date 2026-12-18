@@ -180,6 +180,11 @@ The **Value example** column shows the widget value before labels/icons and colo
 
 ### Tokens, context, and cost widgets
 
+Cumulative usage follows Pi's `/session`: it includes all branches, tool-reported usage,
+compaction and branch summaries, and standalone usage records. Input includes cache reads
+and writes; those widgets show a breakdown, not extra tokens to add to Input. The cache-hit
+widget can also show the latest assistant response instead of the session average.
+
 | Widget | Shows | Widget-specific options | Value example |
 | --- | --- | --- | --- |
 | `Input/Output Tokens` | Session input and output token totals. | Token format. | `↑42k ↓8.4k` |
